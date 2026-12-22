@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FN media | خطتك التسويقية</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#14211f;--mut:#56665f;--line:#d3ddd7;--main:#0f4c46;--on:#fff;--sun:#e9a820;--red:#a8324a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1917;--card:#172623;--ink:#eaf2ef;--mut:#9db0ab;--line:#2d413c;--main:#63c4b4;--on:#082320;--sun:#f0b83c;--red:#d9627a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.7 'Readex Pro',Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:34rem;margin:auto;padding:24px 18px 48px}
+h1{font-size:1.6rem;line-height:1.4;margin:0 0 6px;font-weight:700}
+h2{font-size:1.2rem;margin:24px 0 10px;font-weight:500}
+.mut{color:var(--mut);font-size:.88rem}
+#bar{height:6px;background:var(--line);border-radius:3px;margin:20px 0}
+#bar i{display:block;height:100%;background:var(--sun);border-radius:3px;transition:width .3s}
+.opt{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer}
+.opt:has(:checked){border-color:var(--main)}
+input,textarea{font:inherit;accent-color:var(--main)}
+.field,textarea{width:100%;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px}
+button,a.btn{font-family:inherit;font-size:1rem;font-weight:500;border:2px solid var(--main);border-radius:12px;padding:11px 22px;background:var(--main);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:none;color:var(--main)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:var(--main)}
+a.btn.alt{background:none;color:var(--main)}
+.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#err{color:var(--red);min-height:1.7em;margin:4px 0}
+.pack{background:var(--main);color:var(--on);border-radius:16px;padding:18px}
+.pack h1{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal span{aspect-ratio:1;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;font-weight:700}
+.cal .p{background:var(--sun);color:#1d1500;border:0}
+.cal .v{background:var(--red);color:#fff;border:0}
+ul,ol{padding-inline-start:22px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0;font-weight:700;color:var(--main)">FN media</p>
+<h1>أجب عن أسئلة قصيرة، وخذ خطة تناسب نشاطك</h1>
+<p class="mut">فريقنا وكلاء ذكاء اصطناعي بإشراف فادي نداف، ولا يُنشر شيء قبل موافقتك. إجاباتك تبقى على جهازك حتى ترسلها.</p>
+<div id="app"></div>
+<p class="mut" style="margin-top:32px">للتواصل: <a href="https://wa.me/963930501427" dir="ltr">+963 930 501 427</a> أو <a href="mailto:Fadinadaf04@gmail.com">Fadinadaf04@gmail.com</a></p>
+</main>
+<script>
+// عدّل هنا فقط. الأسعار بالدولار الأمريكي شهرياً، وأعلى خطة = 200
+const CONFIG={whatsapp:"963930501427",email:"Fadinadaf04@gmail.com",base:14,post:4,video:9,platform:5,ads:14};
+const POSTS=[8,12,20],VIDS=[0,2,4,8];
+const Q=[
+{k:"biz",q:"ما اسم نشاطك ومجاله؟"},
+{k:"stage",q:"أين وصل نشاطك؟",o:["جديد","قائم","يتوسع"]},
+{k:"goal",q:"ما هدفك الأهم الآن؟",o:["زيادة المبيعات","التعريف بالنشاط","زيادة التفاعل","منافسة من سبقني"]},
+{k:"area",q:"أين زبائنك؟",o:["في مدينة واحدة","في عدة مدن سورية","في العالم العربي","حول العالم"]},
+{k:"plat",q:"على أي منصات تريد الظهور؟",hint:"إن لم تكن متأكداً فاتركها فارغة.",m:1,o:["إنستغرام","فيسبوك","تيك توك","يوتيوب","لينكدإن","سناب شات","X"]},
+{k:"posts",q:"كم منشوراً تريد في الشهر؟",o:["8 منشورات","12 منشوراً","20 منشوراً"]},
+{k:"videos",q:"كم فيديو قصيراً تريد في الشهر؟",o:["بلا فيديو","فيديوهان","4 فيديوهات","8 فيديوهات"]},
+{k:"ads",q:"هل تريد إعلانات مدفوعة؟",o:["نعم","لا","لست متأكداً"]},
+{k:"brand",q:"هل لديك شعار وألوان ثابتة؟",o:["نعم","شعار فقط","لا"]},
+{k:"rival",q:"من أبرز منافسيك؟",hint:"اختياري",opt:1},
+{k:"name",q:"ما اسمك؟"},
+{k:"phone",q:"ما رقم واتساب للتواصل؟",type:"tel"}];
+
+const A={},app=document.getElementById("app");let i=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+
+function ask(){
+ const q=Q[i],v=A[q.k];
+ const body=q.o?q.o.map(o=>`<label class="opt"><input type="${q.m?"checkbox":"radio"}" name="a" value="${o}" ${[].concat(v||[]).includes(o)?"checked":""}>${o}</label>`).join("")
+ :`<input class="field" name="a" type="${q.type||"text"}" value="${esc(v||"")}" aria-label="${q.q}">`;
+ app.innerHTML=`<div id="bar"><i style="width:${i/Q.length*100}%"></i></div><form novalidate><h2>${q.q}</h2><p class="mut">${q.hint||""}</p>${body}<p id="err" role="alert"></p><div class="row"><button>${i==Q.length-1?"اعرض خطتي":"التالي"}</button>${i?'<button type="button" class="alt" id="back">السابق</button>':""}</div></form>`;
+ const f=app.querySelector("form");
+ f.onsubmit=e=>{e.preventDefault();
+  const vals=[...f.querySelectorAll("[name=a]")].filter(x=>!q.o||x.checked).map(x=>x.value.trim());
+  const val=q.m?vals:vals[0]||"";
+  if(!q.m&&!q.opt&&!val){document.getElementById("err").textContent=q.o?"اختر إجابة للمتابعة.":"اكتب إجابتك للمتابعة.";return}
+  A[q.k]=val;++i<Q.length?ask():result()};
+ const b=document.getElementById("back");if(b)b.onclick=()=>{i--;ask()};
+}
+
+function result(){
+ const at=k=>Q.find(q=>q.k==k).o.indexOf(A[k]);
+ const goal=at("goal"),post=POSTS[at("posts")],vid=VIDS[at("videos")];
+ const plats=A.plat.length?A.plat:[["إنستغرام","فيسبوك"],["تيك توك","إنستغرام"],["إنستغرام","فيسبوك"],["إنستغرام","تيك توك"]][goal];
+ const np=Math.min(plats.length,4),ads=at("ads")==0;
+ const items=[["التخطيط والإدارة والتقارير",CONFIG.base],[`المنشورات: ${post}`,post*CONFIG.post],[`الفيديوهات القصيرة: ${vid}`,vid*CONFIG.video],[`المنصات: ${np}`,np*CONFIG.platform]];
+ if(ads)items.push(["إدارة الإعلانات على منصة واحدة",CONFIG.ads]);
+ const total=items.reduce((t,x)=>t+x[1],0),usd=x=>`<bdi dir="ltr">$${x}</bdi>`;
+ const count=post+vid,days=Array(28).fill("<span></span>");
+ for(let k=0;k<count;k++){const isV=Math.floor((k+1)*vid/count)>Math.floor(k*vid/count);days[Math.floor(k*28/count)]=isV?'<span class="v">ف</span>':'<span class="p">م</span>'}
+ const months=["دراسة السوق والمنافسين وبدء النشر"+(at("brand")?"، مع الاتفاق على ضبط الهوية البصرية":""),
+  ["محتوى يعرض ما تبيعه مع دعوة واضحة للمراسلة","محتوى يعرّف الناس بنشاطك","محتوى يشجع على التعليق والحفظ","محتوى لجمهور محدد يغطي ما يغفله منافسوك"][goal],
+  "قياس النتائج، وتكرار ما نجح وإيقاف ما لم ينجح"];
+ const notes=[];
+ if(!A.plat.length)notes.push("المنصات اقتراح أولي حسب هدفك.");
+ if(plats.length>4)notes.push("السعر يشمل 4 منصات، وما زاد نتفق عليه في عرض خاص.");
+ if(ads)notes.push("ميزانية الإعلان منفصلة، تدفعها للمنصة من حسابك بعد أن نتحقق من توفر الإعلان والدفع في بلدك.");
+ if(at("ads")==2)notes.push(`يمكن إضافة إدارة الإعلانات لاحقاً بـ ${CONFIG.ads}$ شهرياً، وميزانية الإعلان منفصلة.`);
+ const msg=["طلب خطة تسويق",...Q.map(q=>q.q+" "+([].concat(A[q.k]).join("، ")||"لم يُحدد")),"المنصات المقترحة: "+plats.join("، "),"السعر التقديري: "+total+"$ شهرياً"].join("\n");
+ const enc=encodeURIComponent;
+ app.innerHTML=`<div class="pack" style="margin-top:20px"><div>خطتك الشهرية</div><h1>${usd(total)}</h1></div>
+ <h2>تفصيل السعر</h2><ul>${items.map(x=>`<li>${x[0]}، ${usd(x[1])}</li>`).join("")}</ul>
+ <h2>شكل شهرك</h2><div class="cal">${days.join("")}</div><p class="mut">م: منشور، ف: فيديو. التوزيع توضيحي.</p>
+ <h2>المنصات</h2><p>${plats.join("، ")}</p>
+ <h2>خطة أول 3 أشهر</h2><ol>${li(months)}</ol>
+ <ul class="mut">${li(notes)}</ul>
+ <p class="mut">هذا سعر تقديري، والمعتمد هو العرض الذي نرسله بعد المراجعة. لا نضمن أرقام مبيعات أو متابعين.</p>
+ <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${enc(msg)}">أرسل عبر واتساب</a><a class="btn alt" href="mailto:${CONFIG.email}?subject=${enc("طلب خطة تسويق")}&body=${enc(msg)}">أرسل بالإيميل</a><button class="alt" id="edit">عدّل إجاباتي</button></div>`;
+ document.getElementById("edit").onclick=()=>{i=0;ask()};
+ scrollTo(0,0);
+}
+ask();
+</script>
+</body>
+</html>
